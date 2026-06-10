@@ -1,0 +1,76 @@
+services:
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: benchmark
+      MYSQL_ROOT_HOST: "%"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      retries: 10
+
+  api-1:
+    build: ./api
+    environment:
+      INSTANCE_NAME: api-1
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: benchmark
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api-2:
+    build: ./api
+    environment:
+      INSTANCE_NAME: api-2
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: benchmark
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api-3:
+    build: ./api
+    environment:
+      INSTANCE_NAME: api-3
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: benchmark
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api-4:
+    build: ./api
+    environment:
+      INSTANCE_NAME: api-4
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: benchmark
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api-1
+      - api-2
+      - api-3
+      - api-4
